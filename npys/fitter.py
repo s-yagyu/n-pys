@@ -170,9 +170,16 @@ class BaseYieldFitter(ABC):
         pass
 
 class OneOverNScanFitter(BaseYieldFitter):
-    """1/n-scan method fitter."""
-    def __init__(self, x: np.ndarray, y: np.ndarray, spike_level: str = 'low'):
+    """1/n-scan method fitter.
+
+    de_seed: seed of the differential_evolution fallback, used only when L-BFGS-B does not
+    report success. With the default 0, repeated analyses of a spectrum on the same computer
+    give identical results (version 3.2). Pass None for the unseeded behaviour of version 3.1.
+    """
+    def __init__(self, x: np.ndarray, y: np.ndarray, spike_level: str = 'low',
+                 de_seed: Optional[int] = 0):
         super().__init__(x, y, spike_level)
+        self.de_seed = de_seed
     
     def _initial_guess(self, x: np.ndarray, y: np.ndarray) -> List[float]:
         x_min, x_max = float(np.min(x)), float(np.max(x))
@@ -222,7 +229,8 @@ class OneOverNScanFitter(BaseYieldFitter):
         opt_result = optimize.minimize(objective, initial_guess, bounds=bounds, method='L-BFGS-B')
         if opt_result.success: best_params = opt_result.x
         else:
-            de_result = optimize.differential_evolution(objective, bounds=bounds, maxiter=500, popsize=10, tol=0.01)
+            de_result = optimize.differential_evolution(objective, bounds=bounds, maxiter=500, popsize=10, tol=0.01,
+                                                        seed=self.de_seed)
             best_params = de_result.x
 
         th_opt, slope_opt, bg_opt = best_params

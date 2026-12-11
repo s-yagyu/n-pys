@@ -6,6 +6,8 @@ only the former is re-exported here as `FitResult`; the segmenter's result
 type is available as `robust_piecewise_segmenter.FitResult` if needed.
 """
 
+__version__ = "3.2"
+
 from .fitter import (
     OneOverNScanFitter,
     ThreeLSFitter,

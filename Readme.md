@@ -1,6 +1,6 @@
 # n-PYS: Data-Driven Variable-Exponent Analysis for Photoemission Yield Spectroscopy
 
-This repository contains the official Python implementation of the **1/n-Scan method** and the **Integrated Residual Diagnostics Framework** for Photoemission Yield Spectroscopy (PYS) described in the associated paper (manuscript in preparation for journal submission).
+This repository contains the official Python implementation of the **1/n-Scan method** and the **Integrated Residual Diagnostics Framework** for Photoemission Yield Spectroscopy (PYS) described in the associated paper (under review in *Science and Technology of Advanced Materials: Methods*).
 
 Our framework enables automated, data-driven materials discovery by systematically extracting physical phenomena from PYS data obtained in ambient environments without manual intervention. It overcomes the geometric biases of conventional logarithmic transformations and introduces a self-diagnostic system (using Akaike Weights, NMAE, RMR, Durbin-Watson statistic, and ΔR²) to distinguish between hardware-induced data degradation and physical model breakdowns (e.g., the overlap of two emission components with different thresholds).
 
@@ -19,8 +19,9 @@ Our framework enables automated, data-driven materials discovery by systematical
 * `datconv.py`: Data parser and converter for PYS `.dat` files.
 * `reportmaker.py`: PDF report generation module.
 * `batch_analyzer.py`: Main execution script for batch processing multiple PYS datasets.
-* `sample_data/Au/`: 10 real, continuously measured `.dat` files of a polycrystalline rolled Au reference sample (RIKEN KEIKI AC-5), used as the single-component benchmark in the paper (Section 4.2 / Supplementary S6).
-* `sample_data/HF-Si-PL/`, `HF-Si-PH/`, `HF-Si-NH/`, `HF-Si-NL/`: the actual 60-times continuous measurement `.dat` files (HF-treated Si, in air) underlying Fig. 3, Fig. 4, and Supplementary Fig. S7.1 of the paper (4 doping types x 60 files).
+* `sample_data/Au/`: 10 real, continuously measured `.dat` files of a polycrystalline rolled Au reference sample (RIKEN KEIKI AC-5), used as the single-component benchmark in the paper (Section 4.1 and Supplementary Figs. S3 and S4 of the revised manuscript).
+* `sample_data/HF-Si-PL/`, `HF-Si-PH/`, `HF-Si-NH/`, `HF-Si-NL/`: the actual 60-times continuous measurement `.dat` files (HF-treated Si, in air) underlying Figs. 2–4 and Supplementary Fig. S5 of the revised manuscript (4 doping types x 60 files).
+* `reference_results/`: the values reported in the revised manuscript for these 250 spectra, with the analysis settings (version 3.2).
 * `example_usage.py`: Runnable example that analyzes the bundled Au and Si sample data, both as a single file and as a batch.
 
 ## Installation
@@ -76,6 +77,13 @@ Alternatively, `batch_analyzer.py` can be run directly as a module from the dire
 ```bash
 python -m npys.batch_analyzer
 ```
+
+## Version history and reproducibility
+
+* **3.2** (December 2026): `OneOverNScanFitter` takes a new argument `de_seed` (default `0`), the seed of the `differential_evolution` fallback that is used when L-BFGS-B does not report success. With the default, repeated analyses of a spectrum give identical results. The values of the revised manuscript were obtained with this version (`de_seed=0`). Pass `de_seed=None` for the unseeded behaviour of version 3.1.
+* **3.1** (October 2026): version of the original submission.
+
+Results are identical on the same computer. On computers with different processors, the rounding of floating-point sums can differ, which changes whether L-BFGS-B reports success for some fits and therefore which fits use the fallback. Individual values may then differ slightly. In our comparison of two computers (250 spectra of `sample_data/`), the counts of flagged spectra changed by at most two of 60, and no conclusion of the paper changed. The values reported in the revised manuscript are listed in `reference_results/manuscript_values_v3.2.csv` (see `reference_results/README.md` for the analysis settings), so that results obtained on another computer can be compared with them.
 
 ## Data Availability
 
